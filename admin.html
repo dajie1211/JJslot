@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>JJ Slot · 后台</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at center, #0a0a1a 0%, #000 100%);
+    color: #fff;
+    font-family: "Microsoft YaHei", -apple-system, sans-serif;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, #1a1a2e 0%, #0d0d1a 100%);
+    border: 2px solid #ffd700;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 0 30px rgba(255,215,0,0.3);
+  }
+  h1 {
+    color: #ffd700;
+    text-align: center;
+    margin-bottom: 6px;
+    font-size: 24px;
+    letter-spacing: 4px;
+  }
+  .sub {
+    text-align: center;
+    color: #888;
+    font-size: 12px;
+    margin-bottom: 18px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: #000;
+    border: 1px solid #ffd70066;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-label {
+    color: #888;
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+  .stat-val {
+    color: #ffd700;
+    font-size: 22px;
+    font-weight: bold;
+    font-family: "Courier New", monospace;
+    text-shadow: 0 0 8px #ffd700;
+  }
+  .panel {
+    background: #000;
+    border: 1px solid #444;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .panel h3 {
+    color: #ffd700;
+    font-size: 14px;
+    margin-bottom: 10px;
+    border-bottom: 1px dashed #444;
+    padding-bottom: 6px;
+  }
+  .input-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  input[type="number"], input[type="password"] {
+    flex: 1;
+    min-width: 120px;
+    background: #1a1a2e;
+    border: 1px solid #444;
+    color: #fff;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: "Courier New", monospace;
+  }
+  input:focus { outline: none; border-color: #ffd700; }
+  .btn {
+    background: linear-gradient(180deg, #ffd700 0%, #b8860b 100%);
+    color: #000;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 13px;
+    touch-action: manipulation;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.green   { background: linear-gradient(180deg, #00e676 0%, #00a152 100%); color: #fff; }
+  .btn.red     { background: linear-gradient(180deg, #ff5252 0%, #b71c1c 100%); color: #fff; }
+  .btn.blue    { background: linear-gradient(180deg, #42a5f5 0%, #1565c0 100%); color: #fff; }
+  .btn.gray    { background: linear-gradient(180deg, #555 0%, #333 100%); color: #fff; }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .quick-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .quick-btn {
+    background: #2a2a3e;
+    color: #ffd700;
+    border: 1px solid #555;
+    padding: 8px 4px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+  }
+  .quick-btn:hover { background: #3a3a4e; }
+  .history {
+    max-height: 360px;
+    overflow-y: auto;
+    background: #000;
+    border-radius: 6px;
+    padding: 8px;
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+  }
+  .hist-row {
+    padding: 6px 8px;
+    border-bottom: 1px dashed #222;
+    display: grid;
+    grid-template-columns: 130px 70px 1fr 80px;
+    gap: 6px;
+    align-items: center;
+  }
+  .hist-row.recharge { background: rgba(0,230,118,0.06); }
+  .hist-row.wash     { background: rgba(255,82,82,0.06); }
+  .hist-row.admin    { background: rgba(255,215,0,0.08); }
+  .hist-time { color: #666; font-size: 10px; }
+  .hist-net.pos { color: #00e676; font-weight: bold; }
+  .hist-net.neg { color: #ff5252; }
+  .hist-net.zero { color: #666; }
+  .empty { text-align: center; color: #555; padding: 30px; font-size: 12px; }
+  .footer-links {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 13px;
+  }
+  .footer-links a {
+    color: #ffd700;
+    text-decoration: none;
+    margin: 0 8px;
+    padding: 8px 16px;
+    border: 1px solid #ffd700;
+    border-radius: 6px;
+    display: inline-block;
+  }
+  .footer-links a:hover { background: #ffd70022; }
+  .msg {
+    position: fixed;
+    top: 20px; left: 50%;
+    transform: translateX(-50%);
+    background: #000;
+    color: #ffd700;
+    padding: 12px 24px;
+    border: 2px solid #ffd700;
+    border-radius: 8px;
+    box-shadow: 0 0 20px rgba(255,215,0,0.5);
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    font-size: 14px;
+  }
+  .msg.show { opacity: 1; }
+  /* 登录闸 */
+  .lock {
+    position: fixed; inset: 0;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 20px;
+  }
+  .lock h2 {
+    color: #ffd700;
+    margin-bottom: 20px;
+    font-size: 22px;
+  }
+  .lock input {
+    width: 240px;
+    padding: 12px;
+    font-size: 16px;
+    margin-bottom: 12px;
+    text-align: center;
+    letter-spacing: 4px;
+  }
+  .lock .err { color: #ff5252; font-size: 12px; margin-top: 8px; height: 16px; }
+</style>
+</head>
+<body>
+
+<!-- 登录闸 -->
+<div class="lock" id="lock">
+  <h2>🔐 后台管理</h2>
+  <input type="password" id="pwInput" placeholder="输入密码" autofocus>
+  <button class="btn" id="unlockBtn">解锁</button>
+  <div class="err" id="errMsg"></div>
+</div>
+
+<div class="container" id="main" style="display:none;">
+  <h1>👑 后台管理</h1>
+  <div class="sub">JJ Slot Admin Panel</div>
+
+  <!-- 实时状态 -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">CREDIT</div>
+      <div class="stat-val" id="credits">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">JACKPOT</div>
+      <div class="stat-val" id="jackpot">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">记录数</div>
+      <div class="stat-val" id="histCount">0</div>
+    </div>
+  </div>
+
+  <!-- 上下分 -->
+  <div class="panel">
+    <h3>💰 上分 / 下分</h3>
+    <div class="input-row">
+      <input type="number" id="amount" placeholder="金额" min="1">
+      <button class="btn green" id="addBtn">+ 上分</button>
+      <button class="btn red"   id="subBtn">− 下分</button>
+      <button class="btn blue"  id="setBtn">= 设定为</button>
+    </div>
+    <div class="quick-row">
+      <button class="quick-btn" data-add="1000">+1k</button>
+      <button class="quick-btn" data-add="5000">+5k</button>
+      <button class="quick-btn" data-add="10000">+10k</button>
+      <button class="quick-btn" data-add="50000">+50k</button>
+      <button class="quick-btn" data-add="100000">+100k</button>
+      <button class="quick-btn" data-add="500000">+500k</button>
+    </div>
+  </div>
+
+  <!-- 奖池 -->
+  <div class="panel">
+    <h3>💎 JACKPOT 奖池</h3>
+    <div class="input-row">
+      <input type="number" id="jpAmount" placeholder="新奖池金额" min="0">
+      <button class="btn blue" id="setJpBtn">设定</button>
+      <button class="btn gray" id="resetJpBtn">重置到 10000</button>
+    </div>
+  </div>
+
+  <!-- 系统操作 -->
+  <div class="panel">
+    <h3>⚙ 系统</h3>
+    <div class="btn-row">
+      <button class="btn blue" id="exportBtn">📥 导出备份 JSON</button>
+      <button class="btn gray" id="importBtn">📤 导入备份</button>
+      <input type="file" id="importFile" accept=".json" style="display:none;">
+      <button class="btn red"  id="clearHistBtn">清空记录</button>
+      <button class="btn red"  id="fullResetBtn">⚠ 完全重置</button>
+      <button class="btn gray" id="changePwBtn">修改密码</button>
+    </div>
+  </div>
+
+  <!-- 历史记录 -->
+  <div class="panel">
+    <h3>📋 完整操作 + 游戏记录</h3>
+    <div class="history" id="historyList"></div>
+  </div>
+
+  <div class="footer-links">
+    <a href="slot.html">🎰 回到游戏</a>
+    <a href="#" id="logoutBtn">🔒 锁定</a>
+  </div>
+</div>
+
+<div class="msg" id="msg"></div>
+
+<script>
+const DEFAULT_PW = 'jj1234'; // 首次密码
+
+const storage = {
+  get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v;}catch{return d;}},
+  set(k,v){try{localStorage.setItem(k,v);}catch{}}
+};
+const $ = id => document.getElementById(id);
+
+// ---- 登录 ----
+function getPw() { return storage.get('admin_pw', DEFAULT_PW); }
+function tryUnlock() {
+  if ($('pwInput').value === getPw()) {
+    $('lock').style.display = 'none';
+    $('main').style.display = 'block';
+    render();
+  } else {
+    $('errMsg').textContent = '密码错误';
+    setTimeout(() => $('errMsg').textContent = '', 1500);
+  }
+}
+$('unlockBtn').onclick = tryUnlock;
+$('pwInput').onkeydown = e => { if (e.key === 'Enter') tryUnlock(); };
+$('logoutBtn')?.addEventListener('click', e => {
+  e.preventDefault();
+  $('lock').style.display = 'flex';
+  $('main').style.display = 'none';
+  $('pwInput').value = '';
+  $('pwInput').focus();
+});
+
+// ---- 状态 ----
+function getCredits() { return +storage.get('slot_credits', 10000); }
+function setCredits(n) { storage.set('slot_credits', Math.max(0, Math.floor(n))); }
+function getJackpot() { return +storage.get('slot_jackpot', 10000); }
+function setJackpot(n) { storage.set('slot_jackpot', Math.max(0, Math.floor(n))); }
+function getHistory() { try { return JSON.parse(storage.get('slot_history', '[]')) || []; } catch { return []; } }
+function setHistory(h) { storage.set('slot_history', JSON.stringify(h)); }
+
+function pushHistory(rec) {
+  const h = getHistory();
+  h.unshift(rec);
+  if (h.length > 200) h.length = 200;
+  setHistory(h);
+}
+
+function fmtTime(t) {
+  const d = new Date(t);
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+function flash(text) {
+  const el = $('msg');
+  el.textContent = text;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1500);
+}
+
+function render() {
+  $('credits').textContent = getCredits().toLocaleString();
+  $('jackpot').textContent = Math.floor(getJackpot()).toLocaleString();
+  const h = getHistory();
+  $('histCount').textContent = h.length;
+
+  if (!h.length) {
+    $('historyList').innerHTML = '<div class="empty">尚无记录</div>';
+    return;
+  }
+  $('historyList').innerHTML = h.map(r => {
+    const t = fmtTime(r.t);
+    if (r.type === 'admin') {
+      const sign = r.action === '下分' ? '-' : '+';
+      const cls = r.action === '下分' ? 'neg' : 'pos';
+      return `<div class="hist-row admin">
+        <span class="hist-time">${t}</span>
+        <span style="color:#ffd700">👑 ${r.action}</span>
+        <span style="color:#aaa">${r.note || ''}</span>
+        <span class="hist-net ${cls}">${sign}${(r.amount||0).toLocaleString()}</span>
+      </div>`;
+    }
+    if (r.type === 'recharge') {
+      return `<div class="hist-row recharge">
+        <span class="hist-time">${t}</span>
+        <span style="color:#00e676">💰 充值</span>
+        <span></span>
+        <span class="hist-net pos">+${(r.amount||0).toLocaleString()}</span>
+      </div>`;
+    }
+    if (r.type === 'wash') {
+      return `<div class="hist-row wash">
+        <span class="hist-time">${t}</span>
+        <span style="color:#ff5252">🧾 洗分</span>
+        <span></span>
+        <span class="hist-net neg">-${(r.amount||0).toLocaleString()}</span>
+      </div>`;
+    }
+    const net = (r.win||0) - (r.bet||0);
+    const netCls = net > 0 ? 'pos' : (net < 0 ? 'neg' : 'zero');
+    const sign = net > 0 ? '+' : '';
+    let tags = [];
+    if (r.free) tags.push('[免费]');
+    if (r.freeAwarded > 0) tags.push(`+${r.freeAwarded}🎁`);
+    if (r.jackpot) tags.push('💎JP');
+    if (r.fullScreen) tags.push(`🌈${r.fullScreen}`);
+    return `<div class="hist-row">
+      <span class="hist-time">${t}</span>
+      <span>🎰 旋转</span>
+      <span style="color:#888">下${r.bet||0} 中${r.win||0} ${tags.join(' ')}</span>
+      <span class="hist-net ${netCls}">${sign}${net.toLocaleString()}</span>
+    </div>`;
+  }).join('');
+}
+
+// ---- 上下分 ----
+function getAmount() {
+  const n = parseInt($('amount').value, 10);
+  return isNaN(n) ? null : n;
+}
+$('addBtn').onclick = () => {
+  const n = getAmount();
+  if (n === null || n <= 0) return flash('请输入有效金额');
+  setCredits(getCredits() + n);
+  pushHistory({t: Date.now(), type: 'admin', action: '上分', amount: n, note: ''});
+  flash(`✅ 已上分 +${n.toLocaleString()}`);
+  render();
+};
+$('subBtn').onclick = () => {
+  const n = getAmount();
+  if (n === null || n <= 0) return flash('请输入有效金额');
+  const before = getCredits();
+  const actual = Math.min(n, before);
+  setCredits(before - actual);
+  pushHistory({t: Date.now(), type: 'admin', action: '下分', amount: actual, note: ''});
+  flash(`✅ 已下分 −${actual.toLocaleString()}`);
+  render();
+};
+$('setBtn').onclick = () => {
+  const n = getAmount();
+  if (n === null || n < 0) return flash('请输入有效金额');
+  if (!confirm(`确定把积分设为 ${n.toLocaleString()}?`)) return;
+  const before = getCredits();
+  setCredits(n);
+  pushHistory({t: Date.now(), type: 'admin', action: '设定', amount: n, note: `从 ${before.toLocaleString()}`});
+  flash(`✅ 已设定为 ${n.toLocaleString()}`);
+  render();
+};
+
+// 快速按钮
+document.querySelectorAll('.quick-btn').forEach(b => {
+  b.onclick = () => {
+    const n = +b.dataset.add;
+    setCredits(getCredits() + n);
+    pushHistory({t: Date.now(), type: 'admin', action: '上分', amount: n, note: '快速'});
+    flash(`✅ +${n.toLocaleString()}`);
+    render();
+  };
+});
+
+// ---- Jackpot ----
+$('setJpBtn').onclick = () => {
+  const n = parseInt($('jpAmount').value, 10);
+  if (isNaN(n) || n < 0) return flash('请输入有效金额');
+  setJackpot(n);
+  flash(`✅ 奖池已设为 ${n.toLocaleString()}`);
+  render();
+};
+$('resetJpBtn').onclick = () => {
+  if (!confirm('重置奖池到 10000?')) return;
+  setJackpot(10000);
+  flash('✅ 奖池已重置');
+  render();
+};
+
+// ---- 系统 ----
+$('exportBtn').onclick = () => {
+  const data = {
+    credits: getCredits(),
+    jackpot: getJackpot(),
+    history: getHistory(),
+    exportedAt: new Date().toISOString(),
+    version: 1
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `jjslot-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  flash('✅ 已导出备份');
+};
+$('importBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      if (!confirm(`导入备份将覆盖当前数据:\n积分 ${data.credits} / 奖池 ${data.jackpot} / 记录 ${(data.history||[]).length} 条\n确定?`)) return;
+      setCredits(data.credits || 0);
+      setJackpot(data.jackpot || 10000);
+      setHistory(data.history || []);
+      flash('✅ 已导入');
+      render();
+    } catch (err) {
+      flash('❌ 文件格式错误');
+    }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+};
+$('clearHistBtn').onclick = () => {
+  if (!confirm('清空全部游戏记录? (积分和奖池不变)')) return;
+  setHistory([]);
+  flash('✅ 已清空记录');
+  render();
+};
+$('fullResetBtn').onclick = () => {
+  if (!confirm('⚠ 完全重置: 积分→10000, 奖池→10000, 记录全清. 不可恢复! 确定?')) return;
+  setCredits(10000);
+  setJackpot(10000);
+  setHistory([]);
+  flash('✅ 已完全重置');
+  render();
+};
+$('changePwBtn').onclick = () => {
+  const old = prompt('输入当前密码:');
+  if (old !== getPw()) return flash('❌ 旧密码错误');
+  const np = prompt('设定新密码 (留空 / 取消则不改):');
+  if (!np) return;
+  if (np.length < 4) return flash('❌ 密码至少 4 字符');
+  storage.set('admin_pw', np);
+  flash('✅ 密码已更新');
+};
+
+// 默认聚焦密码输入
+$('pwInput').focus();
+</script>
+</body>
+</html>
